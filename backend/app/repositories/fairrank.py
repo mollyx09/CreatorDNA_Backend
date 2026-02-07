@@ -62,19 +62,19 @@ class FairRankRepository(BaseRepository):
             try:
                 results.append({
                     "project": {
-                        "id": row[0],
-                        "title": row[1],
-                        "abstract": row[2],
-                        "creator_id": row[3],
-                        "stage": row[4],
-                        "created_at": row[5],
-                        "impressions": row[6]
+                        "id": row['project_id'],              # ← Dict access
+                        "title": row['title'],
+                        "abstract": row['abstract'],
+                        "creator_id": row['creator_id'],
+                        "stage": row['stage'],
+                        "created_at": row['created_at'],
+                        "impressions": row['impressions']
                     },
                     "fairrank": {
-                        "score": row[7],
-                        "engagement_score": row[8],
-                        "freshness_score": row[9],
-                        "underexposed_boost": row[10]
+                        "score": row['final_score'],
+                        "engagement_score": row['engagement_score'],
+                        "freshness_score": row['freshness_boost'],
+                        "underexposed_boost": row['underexposed_boost']
                     }
                 })
             except Exception as e:

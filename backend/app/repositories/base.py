@@ -5,15 +5,25 @@ logger = get_logger(__name__)
 
 
 class BaseRepository:
+    
     @staticmethod
     def fetch_one(query, params=()):
         logger.debug("SQL fetch_one: %s | params=%s", query.strip(), params)
         try:
             conn = get_connection()
-            cur = conn.cursor()
-            cur.execute(query, params)
-            r = cur.fetchone()
-            return dict(r) if r else None
+            cursor = conn.cursor()
+            cursor.execute(query, params)
+            result = cursor.fetchone()
+            
+            # If result exists, try to convert to dict if it has keys (named columns)
+            # Otherwise return the raw tuple (for COUNT, AVG, etc.)
+            if result:
+                try:
+                    return dict(result)
+                except (TypeError, ValueError):
+                    # For queries like COUNT(*), AVG(*) that return tuples
+                    return result
+            return None
         except Exception:
             logger.exception("fetch_one failed")
             raise
@@ -22,6 +32,7 @@ class BaseRepository:
                 conn.close()
             except Exception:
                 pass
+
 
     @staticmethod
     def fetch_all(query, params=()):

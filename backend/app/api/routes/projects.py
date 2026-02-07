@@ -80,8 +80,23 @@ async def list_projects(
         
         logger.info(f"Listed {len(projects)} projects (total: {total})")
         
+        # Convert dict keys to match schema
+        formatted_projects = []
+        for p in projects:
+            formatted_projects.append({
+                "id": p['project_id'],
+                "title": p['title'],
+                "abstract": p['abstract'],
+                "creator_id": p['creator_id'],
+                "stage": p['stage'],
+                "created_at": p['created_at'],
+                "updated_at": p.get('updated_at'),
+                "impressions": p['impressions'],
+                "fairrank_score": None
+            })
+        
         return {
-            "projects": projects,
+            "projects": formatted_projects,
             "pagination": {
                 "total": total,
                 "limit": limit,
@@ -93,7 +108,6 @@ async def list_projects(
     except Exception as e:
         logger.error(f"Failed to list projects: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.get("/{project_id}", response_model=ProjectResponse)
 async def get_project(project_id: int):
@@ -111,14 +125,25 @@ async def get_project(project_id: int):
             raise HTTPException(status_code=404, detail="Project not found")
         
         logger.info(f"Retrieved project: ID {project_id}")
-        return project
+        
+        # Format to match schema
+        return {
+            "id": project['project_id'],
+            "title": project['title'],
+            "abstract": project['abstract'],
+            "creator_id": project['creator_id'],
+            "stage": project['stage'],
+            "created_at": project['created_at'],
+            "updated_at": project.get('updated_at'),
+            "impressions": project['impressions'],
+            "fairrank_score": None
+        }
         
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Failed to get project {project_id}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.put("/{project_id}", response_model=ProjectResponse)
 async def update_project(project_id: int, update: ProjectUpdate):

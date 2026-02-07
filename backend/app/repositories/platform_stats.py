@@ -24,37 +24,36 @@ class PlatformStatsRepository(BaseRepository):
     @staticmethod
     def count_projects():
         """Count total projects"""
-        result = BaseRepository.fetch_one("SELECT COUNT(*) FROM projects")
-        return result[0] if result else 0
+        result = BaseRepository.fetch_one("SELECT COUNT(*) as count FROM projects")
+        return result['count'] if result else 0
     
     @staticmethod
     def count_creators():
         """Count total creators"""
-        result = BaseRepository.fetch_one("SELECT COUNT(*) FROM creator_profiles")
-        return result[0] if result else 0
+        result = BaseRepository.fetch_one("SELECT COUNT(*) as count FROM creator_profiles")
+        return result['count'] if result else 0
     
     @staticmethod
     def count_engagements():
         """Count total engagements"""
-        result = BaseRepository.fetch_one("SELECT COUNT(*) FROM engagements")
-        return result[0] if result else 0
+        result = BaseRepository.fetch_one("SELECT COUNT(*) as count FROM engagements")
+        return result['count'] if result else 0
     
     @staticmethod
     def count_underexposed_projects(threshold=100):
         """Count projects with impressions below threshold"""
         result = BaseRepository.fetch_one(
-            "SELECT COUNT(*) FROM projects WHERE impressions < ?",
+            "SELECT COUNT(*) as count FROM projects WHERE impressions < ?",
             (threshold,)
         )
-        return result[0] if result else 0
+        return result['count'] if result else 0
     
     @staticmethod
     def get_avg_fairrank():
         """Get average FairRank score - handles empty table"""
-        result = BaseRepository.fetch_one("SELECT AVG(final_score) FROM fair_rank_scores")
-        # Handle NULL when table is empty
-        if result and result[0] is not None:
-            return float(result[0])
+        result = BaseRepository.fetch_one("SELECT AVG(final_score) as avg_score FROM fair_rank_scores")
+        if result and result.get('avg_score') is not None:
+            return float(result['avg_score'])
         return 0.0
     
     @staticmethod
@@ -75,12 +74,11 @@ class PlatformStatsRepository(BaseRepository):
         """
         rows = BaseRepository.fetch_all(query)
         
-        # Return empty dict if no projects
         if not rows:
             return {}
         
         distribution = {}
         for row in rows:
-            distribution[row[0]] = row[1]
+            distribution[row['bucket']] = row['count']
         
         return distribution

@@ -81,12 +81,12 @@ class ProjectRepository(BaseRepository):
     @staticmethod
     def count_projects(stage_filter=None):
         """Count total projects"""
-        query = "SELECT COUNT(*) FROM projects"
-        params = None
+        query = "SELECT COUNT(*) as count FROM projects"
         
         if stage_filter:
             query += " WHERE stage = ?"
-            params = (stage_filter,)
+            result = BaseRepository.fetch_one(query, (stage_filter,))
+        else:
+            result = BaseRepository.fetch_one(query)  # ← No params argument!
         
-        result = BaseRepository.fetch_one(query, params)
-        return result[0] if result else 0
+        return result['count'] if result else 0
